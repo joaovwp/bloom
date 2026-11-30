@@ -1,6 +1,6 @@
 const ANIMATIONS = [
-  { id: 'flor_webcam', name: 'Flor dos Dedos', icon: '🌸', tag: 'webcam', desc: 'Afaste os dedos e a flor floresce.' },
-  { id: 'palavras',   name: 'Palavras de Amor', icon: '❤️', tag: null,   desc: 'Corações e flores com palavras.' },
+  { id: 'flor_webcam', name: 'Flor', icon: '🌸', tag: 'webcam', desc: 'Afaste os dedos.' },
+  { id: 'palavras',   name: 'Coração', icon: '❤️', tag: null,   desc: 'I love you.' },
 ];
 
 const menu = document.getElementById('menu');
@@ -840,7 +840,13 @@ function initFlor() {
   };
 }
 
-// --- Palavras de Amor ---
+// ---Bloom ---
+
+// Variáveis globais para ajuste em tempo real
+window.palavrasConfig = {
+  velocidade: 0.008,
+  tamanhoFonte: 14
+};
 
 function initPalavras() {
   animArea.innerHTML = '';
@@ -867,23 +873,65 @@ function initPalavras() {
   ].join(';');
   container.appendChild(canvas);
 
-  const btnNext = document.createElement('button');
-  btnNext.textContent = 'Próximo →';
-  btnNext.style.cssText = [
+  // Painel de controles
+  const controls = document.createElement('div');
+  controls.style.cssText = [
+    'display:flex',
+    'flex-wrap:wrap',
+    'gap:16px',
+    'padding:16px',
+    'background:#16161f',
+    'border-radius:12px',
+    'border:2px solid #2e2e3d',
+    'width:min(100%,640px)'
+  ].join(';');
+  container.appendChild(controls);
+
+  const createSlider = (label, key, min, max, step) => {
+    const wrapper = document.createElement('div');
+    wrapper.style.cssText = 'display:flex;flex-direction:column;gap:4px;min-width:120px;flex:1';
+
+    const labelEl = document.createElement('label');
+    labelEl.textContent = label;
+    labelEl.style.cssText = 'font-family:VT323,monospace;font-size:16px;color:#8a8a9e';
+
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    slider.min = min;
+    slider.max = max;
+    slider.step = step;
+    slider.value = window.palavrasConfig[key];
+    slider.style.cssText = 'width:100%;accent-color:#ff6b9d';
+
+    slider.addEventListener('input', (e) => {
+      window.palavrasConfig[key] = parseFloat(e.target.value);
+    });
+
+    wrapper.appendChild(labelEl);
+    wrapper.appendChild(slider);
+    return wrapper;
+  };
+
+  controls.appendChild(createSlider('Velocidade', 'velocidade', 0.001, 0.05, 0.001));
+  controls.appendChild(createSlider('Fonte', 'tamanhoFonte', 8, 24, 1));
+
+  const btnRestart = document.createElement('button');
+  btnRestart.textContent = '↺ Recomeçar';
+  btnRestart.style.cssText = [
     'font-family:VT323,monospace',
     'font-size:20px',
     'background:#2e2e3d',
     'color:#e8e8f0',
-    'border:3px solid #ff6b9d',
+    'border:3px solid #4d96ff',
     'padding:8px 24px',
     'cursor:pointer',
-    'border-radius:8px'
+    'border-radius:8px',
+    'margin-top:8px'
   ].join(';');
-  container.appendChild(btnNext);
+  container.appendChild(btnRestart);
 
   const ctx = canvas.getContext('2d');
   let width, height, dpr;
-  let currentMode = 0; // 0 = coração, 1 = flor
   let frameId = null;
   let progress = 0;
 
@@ -905,7 +953,7 @@ function initPalavras() {
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = 'bold 14px Silkscreen';
+    ctx.font = `bold ${window.palavrasConfig.tamanhoFonte}px Silkscreen`;
 
     const palavra = 'I love you';
     const total = 72;
@@ -915,7 +963,7 @@ function initPalavras() {
       const angle = (i / total) * Math.PI * 2;
       const rad = angle;
       const x = 16 * Math.pow(Math.sin(rad), 3);
-      const y = 13 * Math.cos(rad) - 5 * Math.cos(2 * rad) - 2 * Math.cos(3 * rad) - Math.cos(4 * rad);
+      const y = -(13 * Math.cos(rad) - 5 * Math.cos(2 * rad) - 2 * Math.cos(3 * rad) - Math.cos(4 * rad));
 
       const scale = Math.min(width, height) / 35;
       const px = width / 2 + x * scale;
@@ -927,59 +975,17 @@ function initPalavras() {
     }
   }
 
-  function drawFlor() {
-    ctx.fillStyle = '#0d0d12';
-    ctx.fillRect(0, 0, width, height);
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = 'bold 12px Silkscreen';
-
-    const palavra = 'Te amo';
-    const cores = ['#ff6b9d', '#ff9f1c', '#ffd166', '#6bcf7f', '#4d96ff'];
-    const totalPetals = 12;
-    const petalsDrawn = Math.floor(progress * totalPetals);
-
-    for (let p = 0; p < petalsDrawn; p++) {
-      ctx.fillStyle = cores[p % cores.length];
-
-      for (let angle = 0; angle < 180; angle += 10) {
-        const rad = (angle * Math.PI) / 180;
-        const r = 100 + 30 * Math.sin(rad * 3);
-        const x = r * Math.cos(rad);
-        const y = r * Math.sin(rad);
-
-        const rotation = (p * Math.PI) / 6;
-        const rx = x * Math.cos(rotation) - y * Math.sin(rotation);
-        const ry = x * Math.sin(rotation) + y * Math.cos(rotation);
-
-        const scale = Math.min(width, height) / 280;
-        const px = width / 2 + rx * scale;
-        const py = height / 2 + ry * scale;
-
-        ctx.fillText(palavra, px, py);
-      }
-    }
-  }
-
   function animate() {
-    if (currentMode === 0) {
-      drawCoracao();
-    } else {
-      drawFlor();
-    }
+    drawCoracao();
 
     if (progress < 1) {
-      progress += 0.02;
-      frameId = requestAnimationFrame(animate);
+      progress += window.palavrasConfig.velocidade;
     }
+    frameId = requestAnimationFrame(animate);
   }
 
-  btnNext.addEventListener('click', () => {
-    currentMode = (currentMode + 1) % 2;
+  btnRestart.addEventListener('click', () => {
     progress = 0;
-    if (frameId) cancelAnimationFrame(frameId);
-    frameId = requestAnimationFrame(animate);
   });
 
   frameId = requestAnimationFrame(animate);
