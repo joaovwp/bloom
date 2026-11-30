@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para Você</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <main id="menu" class="screen">
+    <h1 class="title">PARA VOCÊ</h1>
+    <p class="subtitle">escolha uma animação</p>
+    <div id="card-grid" class="grid"></div>
+  </main>
+
+  <section id="stage" class="screen hidden">
+    <header class="stage-header">
+      <button id="btn-back" class="btn-back">← voltar</button>
+      <h2 id="stage-title"></h2>
+    </header>
+    <div id="anim-area" class="anim-area"></div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>

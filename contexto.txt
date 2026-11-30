@@ -1,0 +1,5 @@
+Objetivos:
+
+1 - Interagir com webcam para detectar movimento
+2 - Criar animações com base no movimento da webcam
+3 - Criar animações românticas que sejam possíveis abrir no celular.
