@@ -1,10 +1,9 @@
 const ANIMATIONS = [
   { id: 'flor',      name: 'Flor dos Dedos',   icon: '🌸', tag: 'webcam', desc: 'Afaste os dedos e a flor floresce. Junte e ela murcha.' },
-  { id: 'coracoes',  name: 'Chuva de Corações', icon: '💗', tag: null,   desc: 'Corações caindo suavemente.' },
-  { id: 'petalas',   name: 'Pétalas ao Vento', icon: '🌺', tag: null,   desc: 'Pétalas rosa flutuando na tela.' },
-  { id: 'fogos',     name: 'Fogos de Artifício', icon: '🎆', tag: null,   desc: 'Fogueira de cores no céu noturno.' },
-  { id: 'mensagem',  name: 'Digite uma Mensagem', icon: '💌', tag: null,   desc: 'Escreva o que quiser ver digitado na tela.' },
-  { id: 'estrelas',  name: 'Chuva de Estrelas', icon: '✨', tag: null,   desc: 'Estrelas cadentes na noite.' },
+  { id: 'coracao',   name: 'Coração de Palavras', icon: '❤️', tag: null,   desc: 'Palavras formando um coração.' },
+  { id: 'flor_palavras', name: 'Flor de Palavras', icon: '🌸', tag: null,   desc: 'Palavras em pétalas coloridas.' },
+  { id: 'estrela',   name: 'Estrela de Palavras', icon: '⭐', tag: null,   desc: 'Palavras em forma de estrela.' },
+  { id: 'espiral',   name: 'Espiral Infinita', icon: '🌀', tag: null,   desc: 'Palavras em espiral colorida.' },
 ];
 
 const menu = document.getElementById('menu');
@@ -42,6 +41,14 @@ function openStage(anim) {
 
   if (anim.id === 'flor') {
     cleanupFn = initFlor();
+  } else if (anim.id === 'coracao') {
+    cleanupFn = initCoracao();
+  } else if (anim.id === 'flor_palavras') {
+    cleanupFn = initFlorPalavras();
+  } else if (anim.id === 'estrela') {
+    cleanupFn = initEstrela();
+  } else if (anim.id === 'espiral') {
+    cleanupFn = initEspiral();
   } else {
     animArea.innerHTML = `<p class="placeholder">${anim.desc}<br><br>[ animação em construção ]</p>`;
   }
@@ -839,5 +846,338 @@ function initFlor() {
     } catch (e) { /* ignora */ }
     ro.disconnect();
     window.removeEventListener('pointerup', onPointerUp);
+  };
+}
+
+// --- Coração de Palavras ---
+
+function initCoracao() {
+  animArea.innerHTML = '';
+  animArea.style.position = 'relative';
+
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = [
+    'display:block',
+    'width:min(100%,720px)',
+    'aspect-ratio:1/1',
+    'height:auto',
+    'margin:0 auto',
+    'border-radius:18px',
+    'background:#0d0d12'
+  ].join(';');
+  animArea.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  let width, height, dpr;
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.round(rect.width);
+    height = Math.round(rect.height);
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const palavra = 'I love you';
+  let frameId = null;
+  let progress = 0;
+
+  function animate() {
+    ctx.fillStyle = '#0d0d12';
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 14px Silkscreen';
+
+    const total = 72;
+    const toDraw = Math.floor(progress * total);
+
+    for (let i = 0; i < toDraw; i++) {
+      const angle = (i / total) * Math.PI * 2;
+      const rad = angle;
+      const x = 16 * Math.pow(Math.sin(rad), 3);
+      const y = 13 * Math.cos(rad) - 5 * Math.cos(2 * rad) - 2 * Math.cos(3 * rad) - Math.cos(4 * rad);
+
+      const scale = Math.min(width, height) / 35;
+      const px = width / 2 + x * scale;
+      const py = height / 2 + y * scale;
+
+      const hue = 340 + (i / total) * 30;
+      ctx.fillStyle = `hsl(${hue}, 80%, 60%)`;
+      ctx.fillText(palavra, px, py);
+    }
+
+    if (progress < 1) {
+      progress += 0.02;
+      frameId = requestAnimationFrame(animate);
+    }
+
+    return () => {
+      if (frameId) cancelAnimationFrame(frameId);
+      window.removeEventListener('resize', resize);
+    };
+  }
+
+  frameId = requestAnimationFrame(animate);
+
+  return () => {
+    if (frameId) cancelAnimationFrame(frameId);
+    window.removeEventListener('resize', resize);
+  };
+}
+
+// --- Flor de Palavras ---
+
+function initFlorPalavras() {
+  animArea.innerHTML = '';
+  animArea.style.position = 'relative';
+
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = [
+    'display:block',
+    'width:min(100%,720px)',
+    'aspect-ratio:1/1',
+    'height:auto',
+    'margin:0 auto',
+    'border-radius:18px',
+    'background:#0d0d12'
+  ].join(';');
+  animArea.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  let width, height, dpr;
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.round(rect.width);
+    height = Math.round(rect.height);
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const palavra = 'Te amo';
+  const cores = ['#ff6b9d', '#ff9f1c', '#ffd166', '#6bcf7f', '#4d96ff'];
+  let frameId = null;
+  let progress = 0;
+
+  function animate() {
+    ctx.fillStyle = '#0d0d12';
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 12px Silkscreen';
+
+    const totalPetals = 12;
+    const petalsDrawn = Math.floor(progress * totalPetals);
+
+    for (let p = 0; p < petalsDrawn; p++) {
+      ctx.fillStyle = cores[p % cores.length];
+
+      for (let angle = 0; angle < 180; angle += 10) {
+        const rad = (angle * Math.PI) / 180;
+        const r = 100 + 30 * Math.sin(rad * 3);
+        const x = r * Math.cos(rad);
+        const y = r * Math.sin(rad);
+
+        const rotation = (p * Math.PI) / 6;
+        const rx = x * Math.cos(rotation) - y * Math.sin(rotation);
+        const ry = x * Math.sin(rotation) + y * Math.cos(rotation);
+
+        const scale = Math.min(width, height) / 280;
+        const px = width / 2 + rx * scale;
+        const py = height / 2 + ry * scale;
+
+        ctx.fillText(palavra, px, py);
+      }
+    }
+
+    if (progress < 1) {
+      progress += 0.015;
+      frameId = requestAnimationFrame(animate);
+    }
+
+    return () => {
+      if (frameId) cancelAnimationFrame(frameId);
+      window.removeEventListener('resize', resize);
+    };
+  }
+
+  frameId = requestAnimationFrame(animate);
+
+  return () => {
+    if (frameId) cancelAnimationFrame(frameId);
+    window.removeEventListener('resize', resize);
+  };
+}
+
+// --- Estrela de Palavras ---
+
+function initEstrela() {
+  animArea.innerHTML = '';
+  animArea.style.position = 'relative';
+
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = [
+    'display:block',
+    'width:min(100%,720px)',
+    'aspect-ratio:1/1',
+    'height:auto',
+    'margin:0 auto',
+    'border-radius:18px',
+    'background:#0d0d12'
+  ].join(';');
+  animArea.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  let width, height, dpr;
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.round(rect.width);
+    height = Math.round(rect.height);
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const palavra = 'Você é especial';
+  const cores = ['#ffd700', '#ff6b9d', '#00ff00', '#00ffff', '#ff00ff'];
+  let frameId = null;
+  let progress = 0;
+
+  function animate() {
+    ctx.fillStyle = '#0d0d12';
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 10px Silkscreen';
+
+    const total = 60;
+    const toDraw = Math.floor(progress * total);
+
+    for (let i = 0; i < toDraw; i++) {
+      const angle = (i / total) * Math.PI * 2;
+      const rad = angle;
+      const r = 150 + 50 * Math.sin(rad * 5);
+
+      const scale = Math.min(width, height) / 350;
+      const x = width / 2 + r * Math.cos(rad) * scale;
+      const y = height / 2 + r * Math.sin(rad) * scale;
+
+      ctx.fillStyle = cores[i % cores.length];
+      ctx.fillText(palavra, x, y);
+    }
+
+    if (progress < 1) {
+      progress += 0.02;
+      frameId = requestAnimationFrame(animate);
+    }
+
+    return () => {
+      if (frameId) cancelAnimationFrame(frameId);
+      window.removeEventListener('resize', resize);
+    };
+  }
+
+  frameId = requestAnimationFrame(animate);
+
+  return () => {
+    if (frameId) cancelAnimationFrame(frameId);
+    window.removeEventListener('resize', resize);
+  };
+}
+
+// --- Espiral Infinita ---
+
+function initEspiral() {
+  animArea.innerHTML = '';
+  animArea.style.position = 'relative';
+
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = [
+    'display:block',
+    'width:min(100%,720px)',
+    'aspect-ratio:1/1',
+    'height:auto',
+    'margin:0 auto',
+    'border-radius:18px',
+    'background:#0d0d12'
+  ].join(';');
+  animArea.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  let width, height, dpr;
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.round(rect.width);
+    height = Math.round(rect.height);
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const palavra = 'Para sempre';
+  let frameId = null;
+  let progress = 0;
+
+  function animate() {
+    ctx.fillStyle = '#0d0d12';
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 10px Silkscreen';
+
+    const total = 200;
+    const toDraw = Math.floor(progress * total);
+
+    for (let i = 0; i < toDraw; i++) {
+      const angle = i * 0.1;
+      const r = i * 0.8;
+
+      const scale = Math.min(width, height) / 250;
+      const x = width / 2 + r * Math.cos(angle) * scale;
+      const y = height / 2 + r * Math.sin(angle) * scale;
+
+      const rVal = Math.floor(255 * (i / total));
+      const gVal = Math.floor(255 * (1 - i / total));
+      ctx.fillStyle = `rgb(${rVal}, ${gVal}, 255)`;
+      ctx.fillText(palavra, x, y);
+    }
+
+    if (progress < 1) {
+      progress += 0.01;
+      frameId = requestAnimationFrame(animate);
+    }
+
+    return () => {
+      if (frameId) cancelAnimationFrame(frameId);
+      window.removeEventListener('resize', resize);
+    };
+  }
+
+  frameId = requestAnimationFrame(animate);
+
+  return () => {
+    if (frameId) cancelAnimationFrame(frameId);
+    window.removeEventListener('resize', resize);
   };
 }
