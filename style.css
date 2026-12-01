@@ -16,6 +16,8 @@ html, body {
   color: var(--text);
   font-family: 'VT323', monospace;
   font-size: 22px;
+  overflow-x: hidden;
+  overscroll-behavior: none;
 }
 
 .screen {
@@ -23,7 +25,8 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 32px 16px;
+  padding: 24px 14px calc(24px + env(safe-area-inset-bottom, 0px));
+  padding-top: calc(24px + env(safe-area-inset-top, 0px));
 }
 
 .hidden { display: none; }
@@ -46,7 +49,7 @@ html, body {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 16px;
   width: 100%;
   max-width: 720px;
@@ -75,7 +78,7 @@ html, body {
   outline: none;
 }
 
-.card .icon { font-size: 40px; line-height: 1; }
+.card .icon { font-size: 36px; line-height: 1; color: var(--accent); text-shadow: 0 0 12px rgba(255,107,157,.45); }
 .card .tag {
   font-family: 'Silkscreen', monospace;
   font-size: 10px;
@@ -138,3 +141,4 @@ html, body {
   text-align: center;
   padding: 24px;
 }
+ 

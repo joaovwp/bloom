@@ -1,6 +1,6 @@
 const ANIMATIONS = [
-  { id: 'flor_webcam', name: 'Flor', icon: '🌸', tag: 'webcam', desc: 'Afaste os dedos.' },
-  { id: 'palavras',   name: 'Coração', icon: '❤️', tag: null,   desc: 'I love you.' },
+  { id: 'flor_webcam',    name: 'Flor',     icon: '✿', tag: 'webcam', desc: 'Afaste os dedos.' },
+  { id: 'palavras',       name: 'Espiral',  icon: '❖', tag: null,     desc: 'I love you.' },
 ];
 
 const menu = document.getElementById('menu');
@@ -68,6 +68,14 @@ function initFlor() {
   const PINCH_CLOSED = 0.3;
   const PINCH_OPEN = 1.2;
 
+  const FLOWER_PALETTES = [
+    { name: 'aranha-vermelha', petal: ['#6e0014', '#d1081f', '#ff3d50'], stamen: '#ff2a3f', core: ['#ffe7a3', '#b3121f'], glow: '255,40,70' },
+    { name: 'rosa',            petal: ['#4a0020', '#d1457a', '#ff8fc7'], stamen: '#ff5fa8', core: ['#fff0f5', '#c23a74'], glow: '255,90,160' },
+    { name: 'lirio',           petal: ['#3a3a28', '#d8d2a0', '#fff6d8'], stamen: '#e8d98a', core: ['#fffceb', '#d8b84a'], glow: '255,240,200' },
+    { name: 'girassol',        petal: ['#7a3b00', '#ff9d1f', '#ffd34d'], stamen: '#ff7a1f', core: ['#fff2b0', '#c9641a'], glow: '255,170,40' }
+  ];
+  let paletteIndex = 0;
+
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const clamp01 = (v) => clamp(v, 0, 1);
   const smooth = (t) => t * t * (3 - 2 * t);
@@ -97,6 +105,15 @@ function initFlor() {
     'touch-action:none'
   ].join(';');
   animArea.appendChild(canvas);
+
+  const flowerBtn = document.createElement('button');
+  flowerBtn.className = 'btn-back';
+  flowerBtn.style.cssText = 'position:absolute;top:10px;right:10px;z-index:2;font-size:14px;padding:5px 12px;';
+  flowerBtn.textContent = 'OUTRA FLOR ▸';
+  flowerBtn.addEventListener('click', () => {
+    paletteIndex = (paletteIndex + 1) % FLOWER_PALETTES.length;
+  });
+  animArea.appendChild(flowerBtn);
 
   const ctx = canvas.getContext('2d');
   let width = 1;
@@ -256,6 +273,13 @@ function initFlor() {
       enableMouseMode('MediaPipe não carregou');
       return;
     }
+    const isMobile = matchMedia('(pointer: coarse)').matches || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+    const camW = isMobile ? 384 : 640;
+    const camH = isMobile ? 288 : 480;
+
+    let busy = false;
+    let skip = 0;
+
     try {
       trackingOn = true;
       hands = new Hands({
@@ -263,7 +287,7 @@ function initFlor() {
       });
       hands.setOptions({
         maxNumHands: 2,
-        modelComplexity: 1,
+        modelComplexity: isMobile ? 0 : 1,
         minDetectionConfidence: 0.6,
         minTrackingConfidence: 0.5
       });
@@ -271,7 +295,13 @@ function initFlor() {
 
       camera = new Camera(video, {
         onFrame: async () => {
-          if (disposed || !trackingOn) return;
+          if (disposed || !trackingOn || document.hidden) return;
+          if (busy) return; // nunca empilha frames: isso é o que trava no celular
+          if (isMobile) {
+            skip = (skip + 1) % 2;
+            if (skip) return; // ~15fps de análise no celular, suficiente e mais leve
+          }
+          busy = true;
           try {
             await hands.send({ image: video });
           } catch (e) {
@@ -279,10 +309,12 @@ function initFlor() {
               console.error('Falha no rastreamento:', e);
               enableMouseMode('Falha ao carregar o rastreamento');
             }
+          } finally {
+            busy = false;
           }
         },
-        width: 640,
-        height: 480
+        width: camW,
+        height: camH
       });
       camera.start().catch((e) => {
         console.error('Câmera indisponível:', e);
@@ -370,10 +402,11 @@ function initFlor() {
 
     const ex = dx * len + px * curlEff * len;
     const ey = dy * len + py * curlEff * len;
+    const pal = FLOWER_PALETTES[paletteIndex].petal;
     const g = ctx.createLinearGradient(0, 0, ex, ey);
-    g.addColorStop(0, '#6e0014');
-    g.addColorStop(0.5, '#d1081f');
-    g.addColorStop(1, '#ff3d50');
+    g.addColorStop(0, pal[0]);
+    g.addColorStop(0.5, pal[1]);
+    g.addColorStop(1, pal[2]);
 
     ctx.beginPath();
     ctx.moveTo(left[0][0], left[0][1]);
@@ -413,7 +446,7 @@ function initFlor() {
     const ex = dx * len + sway;
     const ey = dy * len - lift;
 
-    ctx.strokeStyle = '#ff2a3f';
+    ctx.strokeStyle = FLOWER_PALETTES[paletteIndex].stamen;
     ctx.lineWidth = Math.max(1.1, S * 0.013);
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -475,9 +508,10 @@ function initFlor() {
 
     // miolo
     const cr = S * 0.06 * (0.6 + 0.4 * Math.min(o.petals, 1));
+    const core = FLOWER_PALETTES[paletteIndex].core;
     const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, cr * 1.2);
-    cg.addColorStop(0, '#ffe7a3');
-    cg.addColorStop(1, '#b3121f');
+    cg.addColorStop(0, core[0]);
+    cg.addColorStop(1, core[1]);
     ctx.fillStyle = cg;
     ctx.beginPath();
     ctx.arc(0, 0, cr, 0, Math.PI * 2);
@@ -492,9 +526,10 @@ function initFlor() {
     const r = s.size * (0.9 + 1.6 * o.petals);
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
+    const glow = FLOWER_PALETTES[paletteIndex].glow;
     const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, r);
-    g.addColorStop(0, `rgba(255,40,70,${0.35 * s.alpha * (0.3 + 0.7 * Math.min(o.petals, 1))})`);
-    g.addColorStop(1, 'rgba(255,40,70,0)');
+    g.addColorStop(0, `rgba(${glow},${0.35 * s.alpha * (0.3 + 0.7 * Math.min(o.petals, 1))})`);
+    g.addColorStop(1, `rgba(${glow},0)`);
     ctx.fillStyle = g;
     ctx.fillRect(s.x - r, s.y - r, r * 2, r * 2);
     ctx.restore();
